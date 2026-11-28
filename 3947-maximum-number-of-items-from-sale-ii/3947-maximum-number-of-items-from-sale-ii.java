@@ -1,42 +1,71 @@
 class Solution {
+    private static class Item {
+        public final double price;
+        public final int count;
+        public Item(double price, int count) {
+            this.price = price;
+            this.count = count;
+        }
+
+        public String toString() {
+            return "price: " + price + " count: " + count;
+        }
+    }
     public int maximumSaleItems(int[][] items, int budget) {
-        int n = items.length;
-        int[] freq = new int[n + 1];
+        Map<Integer, Integer> factorCountMap = new HashMap<>();
+        int maxFactor = 0;
         int minPrice = Integer.MAX_VALUE;
-        for (int[] item : items) {
-            freq[item[0]]++;
-            minPrice = Math.min(minPrice, item[1]);
-        }
-        int[] multiples = new int[n + 1];
-        for (int i = 1; i <= n; i++) {
-            for (int j = i; j <= n; j += i) {
-                multiples[i] += freq[j];
-            }
-        }
-        int[][] candidates = new int[n][2];
-        int size = 0;
-        for (int[] item : items) {
+        for (int[] item: items) {
             int factor = item[0];
             int price = item[1];
-            int freeCount = multiples[factor] - 1;
-            if (freeCount > 0 && price < 2 * minPrice) {
-                candidates[size][0] = price;
-                candidates[size][1] = freeCount;
-                size++;
+            factorCountMap.put(factor, factorCountMap.getOrDefault(factor, 0) + 1);
+            maxFactor = Math.max(maxFactor, factor);
+            minPrice = Math.min(minPrice, price);
+        }
+        Map<Integer, Integer> copyMap = new HashMap<>();
+        for (Map.Entry<Integer, Integer> entry: factorCountMap.entrySet()) {
+            int initialFactor = entry.getKey();
+            int factor = initialFactor;
+            int count = factorCountMap.getOrDefault(factor, 0);
+            if (count > 0) --count;
+            factor += initialFactor;
+            while (factor <= maxFactor) {
+                count += factorCountMap.getOrDefault(factor, 0);
+                factor += initialFactor;
+            }
+            copyMap.put(initialFactor, count);
+        }
+        Queue<Item> q = new PriorityQueue<>((a,b) -> {
+                if (a.price == b.price) return b.count - a.count;
+                else return Double.compare(a.price, b.price);
+        });
+        for (int[] item: items) {
+            int factor = item[0];
+            int price = item[1];
+            int copies = copyMap.getOrDefault(factor, 0);
+            if (copies > 0) {
+                double realPrice = price / 2.0;
+                Item newItem = new Item(realPrice, copies * 2);
+                q.add(newItem);
+            }
+            Item newItem = new Item(price, budget / price);
+            q.add(newItem);
+        }
+        int resPrice = 0;
+        int res = 0;
+        while (!q.isEmpty()) {
+            Item curItem = q.poll();
+            if (resPrice + curItem.count * curItem.price <= budget) {
+                resPrice += curItem.count * curItem.price;
+                res += curItem.count;
+            } else {
+                int diff = budget - resPrice;
+                int addCount = diff / ((int)(2 * curItem.price));
+                res += 2 * addCount;
+                resPrice += 2 * addCount * curItem.price;
             }
         }
-        Arrays.sort(candidates, 0, size,
-            (a, b) -> Integer.compare(a[0], b[0]));
-        long ans = 0;
-        long remaining = budget;
-        for (int i = 0; i < size; i++) {
-            long price = candidates[i][0];
-            long count = candidates[i][1];
-            long buy = Math.min(count, remaining / price);
-            remaining -= buy * price;
-            ans += buy * 2;
-        }
-        ans += remaining / minPrice;
-        return (int) ans;
+        res += (budget - resPrice) / minPrice;
+        return res;
     }
 }
