@@ -1,27 +1,26 @@
 class Cashier {
-    int n;
-    int discount;
-    int customerNumber = 1;
-    boolean applyDiscount = false;
-    int[] productPrices = new int[200001];
+    private double ratioAfterDiscount;
+    private int[] pricesToProductMap;
+    private int countCustomers;
+    private int n;   
     public Cashier(int n, int discount, int[] products, int[] prices) {
+        countCustomers = 0;
+        pricesToProductMap = new int[201];
+        ratioAfterDiscount = (100.0 - (double) discount) / 100.0;
         this.n = n;
-        this.discount = discount;
-        for(int i = 0; i < products.length; i++){
-            this.productPrices[products[i]] = prices[i];
+        for (int i = 0; i < products.length; i++) {
+            pricesToProductMap[products[i]] = prices[i];
         }
     }
     public double getBill(int[] product, int[] amount) {
-        double total = 0;
-        for(int i = 0; i < product.length; i++){
-            total += productPrices[product[i]] * amount[i];
+        double result = 0;
+        for (int j = 0; j < product.length; j++) {
+            result += pricesToProductMap[product[j]] * amount[j];
         }
-        applyDiscount = customerNumber % n == 0;
-        if(applyDiscount){
-            total = total * (100 - discount) / 100.0;
+        if (++countCustomers % n == 0) {
+            result *= ratioAfterDiscount;
         }
-        customerNumber++;
-        return total;
+        return result;
     }
 }
 
