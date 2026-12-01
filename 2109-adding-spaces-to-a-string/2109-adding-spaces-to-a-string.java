@@ -1,12 +1,14 @@
 class Solution {
     public String addSpaces(String s, int[] spaces) {
-        StringBuilder ds=new StringBuilder();
-        int prev=0;
-        for(int i:spaces){
-            ds.append(s.substring(prev,i)).append(" ");
-            prev=i;
+        StringBuilder sb = new StringBuilder();
+        int j = 0;
+        for (int i = 0; i < s.length(); i++){
+            if (j < spaces.length && i == spaces[j]) {
+                sb.append(' ');
+                j++;
+            }
+            sb.append(s.charAt(i));
         }
-        ds.append(s.substring(prev));
-        return ds.toString();
+        return sb.toString();
     }
 }
