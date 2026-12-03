@@ -1,10 +1,12 @@
 class Solution {
-    public int maximizeGreatness(int[] nums) {
-        var count = new HashMap<Integer, Integer>();
-        int k = 0;
-        for (int a : nums)
-            k = Math.max(k, count.merge(a, 1, Integer::sum));
-        return nums.length - k;
-        
+        public int maximizeGreatness(int[] nums) {
+        Arrays.sort(nums);
+        int ans = 0;
+        for (int num : nums) {
+            if (nums[ans] < num) {
+                ++ans;
+            }
+        }
+        return ans;
     }
 }
