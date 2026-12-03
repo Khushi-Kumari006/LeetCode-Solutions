@@ -1,32 +1,11 @@
 class Solution {
     public boolean uniformArray(int[] nums1) {
-        if(AllEven(nums1)) return true;
-        if(AllOdd(nums1)) return true;
-        int temp=Integer.MAX_VALUE;
-        for(int i=0;i<nums1.length;i++){
-            if(nums1[i]%2!=0){
-                temp=Math.min(temp , nums1[i]);
-            }
+        int evenMin=Integer.MAX_VALUE,oddMin=Integer.MAX_VALUE;
+        for(int num:nums1){
+            if(num%2==0)evenMin=Math.min(num,evenMin);
+            else oddMin=Math.min(num,oddMin);
         }
-        for(int i=0;i<nums1.length;i++){
-            if(nums1[i]%2==0){
-                if(temp>nums1[i]) return false;
-                nums1[i]=nums1[i]-temp;
-            }
-        }
-        if(AllOdd(nums1)) return true;
+        if(evenMin==Integer.MAX_VALUE||oddMin==Integer.MAX_VALUE||evenMin>oddMin)return true;
         return false;
-    }
-    boolean AllEven(int[] nums){
-        for(int i=0;i<nums.length;i++){
-            if(nums[i]%2!=0) return false;
-        }
-        return true;
-    }
-    boolean AllOdd(int[] nums){
-        for(int i=0;i<nums.length;i++){
-            if(nums[i]%2==0) return false;
-        }
-        return true;
     }
 }
