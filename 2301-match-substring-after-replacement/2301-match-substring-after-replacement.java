@@ -1,43 +1,29 @@
 class Solution {
-    public boolean makeSubStr(String newStr, String subStr, HashMap<Character,Set<Character>> map){
-        if(newStr.equals(subStr)){
-            return true;
-        }
-        for(int i = 0; i < subStr.length(); i++){
-            char ch = subStr.charAt(i);
-            char target = newStr.charAt(i);
-            if(ch == target){
-                continue;
-            }
-            if(!map.containsKey(ch)){
-                return false;
-            }
-            if(!map.get(ch).contains(target)){
-                return false;
-            }
-        }
-        return true;
-    }
     public boolean matchReplacement(String s, String sub, char[][] mappings) {
-        int len = sub.length();
-        HashMap<Character,Set<Character>> map = new HashMap<>();
-        for(int i = 0; i < mappings.length; i++){
-            if(map.containsKey(mappings[i][0])){
-                Set<Character> set = map.get(mappings[i][0]);
-                set.add(mappings[i][1]);
-                map.put(mappings[i][0],set);
-            }else{
-                Set<Character> set = new HashSet<>();
-                set.add(mappings[i][1]);
-                map.put(mappings[i][0],set);
-            }
+        int n = s.length();
+        int m = sub.length();
+        boolean[][] val = new boolean[128][128];
+        for (int i = 0; i < mappings.length; i++) {
+            int old = mappings[i][0];
+            int newW = mappings[i][1];
+            val[old][newW] = true;
         }
-        for(int i = 0; i <= s.length()-len; i++){
-            String newStr = s.substring(i, i+len);
-            boolean isSubStr = makeSubStr(newStr, sub, map);
-            if(isSubStr){
-                return true;
+        for (int i = 0; i <= n - m; i++) {
+            boolean match = true;
+            for (int j = 0; j < m; j++) {
+                char a = s.charAt(i + j);
+                char b = sub.charAt(j);
+                if (a == b) continue;
+                boolean possible = false;
+                if (val[b][a]) {
+                    possible = true;
+                }
+                if (!possible) {
+                    match = false;
+                    break;
+                }
             }
+            if (match) return true;
         }
         return false;
     }
