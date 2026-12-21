@@ -21,7 +21,7 @@ class Solution {
                 break;
             }
             if(!visited[nei])
-                dfs(graph, visited, nei, end); //otherwise deep dig again!
+                dfs(graph, visited, nei, end);
         }
     }
 }
