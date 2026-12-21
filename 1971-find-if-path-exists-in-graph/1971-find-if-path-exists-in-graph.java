@@ -1,27 +1,32 @@
 class Solution {
-    boolean found = false;
-    public boolean validPath(int n, int[][] edges, int start, int end) {
-        if(start == end) return  true;        
-        Map<Integer,List<Integer>> graph = new HashMap();
+    public boolean validPath(int n, int[][] edges, int source, int destination) {
+        if (source == destination) {
+            return true;
+        }
+        List<List<Integer>> graph = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            graph.add(new ArrayList<>());
+        }
+        for (int[] edge : edges) {
+            graph.get(edge[0]).add(edge[1]);
+            graph.get(edge[1]).add(edge[0]);
+        }
+        Queue<Integer> queue = new LinkedList<>();
         boolean[] visited = new boolean[n];
-        for(int i = 0 ; i < n ; i++) graph.put(i, new ArrayList());
-        for(int[] edge : edges){
-           graph.get(edge[0]).add(edge[1]);
-           graph.get(edge[1]).add(edge[0]);
-        }
-        dfs(graph,visited,start,end);
-        return found;
-    }
-    private void dfs(Map<Integer,List<Integer>> graph,boolean[] visited, int start, int end){
-        if(visited[start] || found) return;
-        visited[start] = true;
-        for(int nei : graph.get(start)){
-            if(nei == end){
-                found = true;
-                break;
+        queue.offer(source);
+        visited[source] = true;
+        while (!queue.isEmpty()) {
+            int curr = queue.poll();
+            if (curr == destination) {
+                return true;
             }
-            if(!visited[nei])
-                dfs(graph, visited, nei, end);
+            for (int neighbor : graph.get(curr)) {
+                if (!visited[neighbor]) {
+                    visited[neighbor] = true;
+                    queue.offer(neighbor);
+                }
+            }
         }
+        return false;
     }
 }
