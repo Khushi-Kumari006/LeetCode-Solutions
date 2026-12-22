@@ -1,21 +1,38 @@
 class Solution {
     public boolean canFinish(int numCourses, int[][] prerequisites) {
-        List<List<Integer>> adj = new ArrayList<>();
-        for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());
-        for (int[] pre : prerequisites)
-            adj.get(pre[1]).add(pre[0]);
-        boolean[] vis = new boolean[numCourses];
-        boolean[] path = new boolean[numCourses];
-        for (int i = 0; i < numCourses; i++)
-            if (!vis[i] && dfs(i, adj, vis, path)) return false;
+        int n = numCourses;
+        List<Integer>[] graph = new ArrayList[n];
+        int[] vis = new int[n];
+        for(int i = 0; i < n; i++){
+            graph[i] = new ArrayList<>();
+        }
+        for(int[] course : prerequisites){
+            int u = course[1];
+            int v = course[0];
+            graph[u].add(v);
+        }
+        for(int i = 0; i < n; i++){
+            if(vis[i] == 0){
+                if(!helper(graph, i, vis)){
+                    return false;
+                }
+            }
+        }
         return true;
     }
-    private boolean dfs(int node, List<List<Integer>> adj, boolean[] vis, boolean[] path) {
-        vis[node] = path[node] = true;
-        for (int next : adj.get(node))
-            if (!vis[next] && dfs(next, adj, vis, path)) return true;
-            else if (path[next]) return true;
-        path[node] = false;
-        return false;
+    private boolean helper(List<Integer>[] graph, int node, int[] vis){
+        vis[node] = 1;
+        for(int neigh : graph[node]){
+            if(vis[neigh] == 1){
+                return false;
+            }
+            else if(vis[neigh] == 0){
+                if(!helper(graph, neigh, vis)){
+                    return false;
+                }
+            }
+        }
+        vis[node] = 2;
+        return true;
     }
 }
