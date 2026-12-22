@@ -1,17 +1,16 @@
 class Solution {
     public int minDeletion(String s, int k) {
-        Map<Character, Integer> mp = new HashMap<>();
-        for (char ch : s.toCharArray()) {
-            mp.put(ch, mp.getOrDefault(ch, 0) + 1);
+        Map<Character, Integer> height = new HashMap<>();
+        Map<Integer, Integer> rows = new HashMap<>();
+        int ans = 0;
+        for (char c : s.toCharArray()) {
+            int level = height.getOrDefault(c, 0);
+            rows.put(level, rows.getOrDefault(level, 0) + 1);
+            if (rows.get(level) > k) {
+                ans++;
+            }
+            height.put(c, level + 1);
         }
-        if (mp.size() <= k) return 0;
-        List<Integer> freq = new ArrayList<>(mp.values());
-        Collections.sort(freq);
-        int deletions = 0;
-        int remove = mp.size() - k;
-        for (int i = 0; i < remove; i++) {
-            deletions += freq.get(i);
-        }
-        return deletions;
+        return ans;
     }
 }
