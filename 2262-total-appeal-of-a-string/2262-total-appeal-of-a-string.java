@@ -1,18 +1,14 @@
 class Solution {
     public long appealSum(String s) {
-        Map<Character, Integer> map = new HashMap<>();
-        long total = 0;
-        long count = 0;
+        int[] last = new int[26];
+        Arrays.fill(last, -1);
+        long curr = 0, ans = 0;
         for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (map.containsKey(c)) {
-                count += i - map.get(c);
-            } else {
-                count += i + 1;
-            }
-            total += count;
-            map.put(c, i);
+            int c = s.charAt(i) - 'a';
+            curr += i - last[c];
+            ans += curr;
+            last[c] = i;
         }
-        return total;
+        return ans;
     }
 }
