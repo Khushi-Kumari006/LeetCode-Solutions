@@ -1,14 +1,21 @@
 class Solution {
-    public long appealSum(String s) {
-        int[] last = new int[26];
-        Arrays.fill(last, -1);
-        long curr = 0, ans = 0;
-        for (int i = 0; i < s.length(); i++) {
-            int c = s.charAt(i) - 'a';
-            curr += i - last[c];
-            ans += curr;
-            last[c] = i;
+    private long getCnt(int[] last,  int idx) {
+        long cnt = 0; 
+        for(int i = 0; i < 26; i++) {
+            if(last[i] != -1) {
+                cnt += last[i] + 1; 
+            }
         }
-        return ans;
+        return cnt; 
+    }
+    public long appealSum(String s) { 
+        int last[] = new int[26]; 
+        long ans = 0; 
+        Arrays.fill(last, -1); 
+        for(int i = 0; i < s.length(); i++) {
+            last[s.charAt(i) - 'a'] = i; 
+            ans += getCnt(last, i); 
+        }
+        return ans; 
     }
 }
