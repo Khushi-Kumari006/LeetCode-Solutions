@@ -1,14 +1,16 @@
 class Solution {
     public List<Integer> toggleLightBulbs(List<Integer> bulbs) {
-        int arr[] = new int[101];
-        for(int i=0;i<bulbs.size();i++){
-            if(arr[bulbs.get(i)] == 0) arr[bulbs.get(i)] = 1;
-            else arr[bulbs.get(i)] = 0;
+        HashMap<Integer, Integer> map = new HashMap<>();
+        for (int val : bulbs) {
+            map.put(val, map.getOrDefault(val, 0) + 1);
         }
-        List<Integer> li = new ArrayList<>();
-        for(int i=0;i<101;i++){
-            if(arr[i] == 1) li.add(i);
+        List<Integer> ans = new ArrayList<>();
+        for (int val : map.keySet()) {
+            if (map.get(val) % 2 != 0) {
+                ans.add(val);
+            }
         }
-        return li;
+        Collections.sort(ans);
+        return ans;
     }
 }
